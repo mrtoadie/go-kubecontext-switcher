@@ -11,19 +11,30 @@
 
 A fast, interactive Kubernetes context switcher for the terminal — built with
 [Charm huh](https://github.com/charmbracelet/huh). It lists all contexts from
-your kubeconfig, lets you fuzzy-filter with `/`, and writes the selection back
-exactly like `kubectl config use-context` does.
+your kubeconfig, shows which clusters are alive, lets you fuzzy-filter with
+`/`, and writes the selection back exactly like `kubectl config use-context`
+does.
 
 ## Features
 
-- Interactive context picker with type-ahead filtering (press `/`)
+- **Parallel health check** — every context's API server is probed
+  concurrently before the picker opens (worst case: one timeout in total,
+  not one per context):
+  - `●` green — cluster reachable
+  - `○` red — server URL known, but unreachable
+  - `?` blue — no resolvable server URL for this context
+- Interactive context picker with type-ahead filtering (press `/`),
+  filter matches context, cluster **and** user names
 - Shows cluster and user for every context, marks the current one
 - Persists the change via `clientcmd`, honoring multi-file `$KUBECONFIG`
 - Non-interactive modes for scripting: `-list`, `-current`, `-json`
-- Short flags: `-l` for `-list`, `-c` for `-current`, `-v` for `-version`,
-  `-j` for `-json`
+- Short flags: `-l` for `-list`, `-c` for `-current`, `-j` for `-json`,
+  `-v` for `-version`
 - Clean abort with `Ctrl+C` — leaves your kubeconfig untouched
 - Single static binary, no runtime dependencies
+- Styled after the [go-velero-manager](https://github.com/mrtoadie/go-velero-manager)
+  and [go-check-cert](https://github.com/mrtoadie/go-check-cert) family look
+  (custom huh theme in `internal/theme`)
 
 ## Install
 
@@ -56,7 +67,7 @@ make build COMPRESS=0  # uncompressed, for debugging
 ## Usage
 
 ```text
-kubecontext            interactive context switcher
+kubecontext            interactive context switcher with health check
 kubecontext -list      print all contexts, current one marked with ->
 kubecontext -current   print the currently active context
 kubecontext -json      print all contexts as JSON
@@ -67,6 +78,13 @@ shortcuts: -l (list), -c (current), -j (json), -v (version)
 
 Keys inside the picker: `/` toggles filtering, `j`/`k` or arrow keys
 navigate, `Enter` confirms, `Esc`/`Ctrl+C` aborts without changes.
+
+`-timeout` adjusts the per-context health check duration (default `800ms`,
+interactive mode only):
+
+```bash
+kubecontext -timeout 2s    # patient check, e.g. behind a slow VPN
+```
 
 Example — pipe-friendly scripting:
 
@@ -81,6 +99,19 @@ kubecontext -l | grep winterfell
 kubecontext -j | jq '.[] | select(.current)'
 ```
 
+The JSON structure is stable — a struct with fixed field order:
+
+```json
+[
+  {
+    "name": "minikube",
+    "cluster": "minikube",
+    "user": "minikube",
+    "current": false
+  }
+]
+```
+
 Tested on:
 
 - Arch Linux (x86_64)
@@ -91,9 +122,9 @@ Tested on:
 Nothing wrong with `kubectl config use-context` — but with more than a
 handful of contexts (homelab, test cluster, minikube), tab-completion gets
 tedious. This tool gives you a filterable list in the same keystroke, shows
-which cluster and user each context points to, and refuses to touch your
-kubeconfig when you bail out. Useful companion to
-[k9s](https://github.com/derailed/k9s) and friends.
+which cluster and user each context points to, flags dead clusters _before_
+you switch to them, and refuses to touch your kubeconfig when you bail out.
+Useful companion to [k9s](https://github.com/derailed/k9s) and friends.
 
 ## License
 
