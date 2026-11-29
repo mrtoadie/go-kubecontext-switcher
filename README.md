@@ -1,6 +1,5 @@
 # go-kubecontext-switcher
 
-![CI](https://img.shields.io/github/actions/workflow/status/mrtoadie/go-kubecontext-switcher/ci.yml?branch=main&label=CI)
 [![Go Version](https://img.shields.io/badge/go-%3E%3D1.21-00ADD8.svg)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
