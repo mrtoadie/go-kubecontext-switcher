@@ -7,9 +7,11 @@
 //	kubecontext            # interactive switcher
 //	kubecontext -list      # print all contexts (current one marked)
 //	kubecontext -current   # print the current context only
+//	kubecontext -json      # print all contexts as JSON
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -26,7 +28,17 @@ var (
 	listOnly    bool
 	showCurrent bool
 	showVersion bool
+	exportJSON  bool
 )
+
+// contextInfo is the JSON representation of a single kubeconfig context.
+// A struct (not a map) keeps field order stable across runs.
+type contextInfo struct {
+	Name    string `json:"name"`
+	Cluster string `json:"cluster"`
+	User    string `json:"user"`
+	Current bool   `json:"current"`
+}
 
 func init() {
 	// Long form and shorthand bound to the same variable.
@@ -38,6 +50,9 @@ func init() {
 
 	flag.BoolVar(&showVersion, "version", false, "print version and exit")
 	flag.BoolVar(&showVersion, "v", false, "shorthand for -version")
+
+	flag.BoolVar(&exportJSON, "json", false, "print all contexts as JSON and exit")
+	flag.BoolVar(&exportJSON, "j", false, "shorthand for -json")
 }
 
 func main() {
@@ -72,6 +87,7 @@ func main() {
 		fmt.Println(config.CurrentContext)
 		return
 	}
+
 	if listOnly {
 		for _, name := range names {
 			marker := "  "
@@ -80,6 +96,25 @@ func main() {
 			}
 			fmt.Printf("%s %s\n", marker, name)
 		}
+		return
+	}
+
+	if exportJSON {
+		infos := make([]contextInfo, 0, len(names))
+		for _, name := range names {
+			info := contextInfo{Name: name, Current: name == config.CurrentContext}
+			if ctx := config.Contexts[name]; ctx != nil {
+				info.Cluster = ctx.Cluster
+				info.User = ctx.AuthInfo
+			}
+			infos = append(infos, info)
+		}
+		out, err := json.MarshalIndent(infos, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error encoding json: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println(string(out))
 		return
 	}
 
