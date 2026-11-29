@@ -20,12 +20,33 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 )
 
-var version = "dev"
+var (
+	version = "dev" // overridden via -ldflags "-X main.version=..."
+
+	listOnly    bool
+	showCurrent bool
+	showVersion bool
+)
+
+func init() {
+	// Long form and shorthand bound to the same variable.
+	flag.BoolVar(&listOnly, "list", false, "print all contexts and exit (non-interactive)")
+	flag.BoolVar(&listOnly, "l", false, "shorthand for -list")
+
+	flag.BoolVar(&showCurrent, "current", false, "print the current context and exit")
+	flag.BoolVar(&showCurrent, "c", false, "shorthand for -current")
+
+	flag.BoolVar(&showVersion, "version", false, "print version and exit")
+	flag.BoolVar(&showVersion, "v", false, "shorthand for -version")
+}
 
 func main() {
-	listOnly := flag.Bool("list", false, "print all contexts and exit (non-interactive)")
-	showCurrent := flag.Bool("current", false, "print the current context and exit")
 	flag.Parse()
+
+	if showVersion {
+		fmt.Printf("kubecontext %s\n", version)
+		return
+	}
 
 	// Load kubeconfig the same way kubectl does (honors $KUBECONFIG).
 	rules := clientcmd.NewDefaultClientConfigLoadingRules()
@@ -47,11 +68,11 @@ func main() {
 	sort.Strings(names)
 
 	// Non-interactive modes.
-	if *showCurrent {
+	if showCurrent {
 		fmt.Println(config.CurrentContext)
 		return
 	}
-	if *listOnly {
+	if listOnly {
 		for _, name := range names {
 			marker := "  "
 			if name == config.CurrentContext {
