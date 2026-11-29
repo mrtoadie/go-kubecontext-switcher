@@ -4,7 +4,7 @@
 //
 // Usage:
 //
-//	kubecontext            # interactive switcher
+//	kubecontext            # interactive switcher (with health check)
 //	kubecontext -list      # print all contexts (current one marked)
 //	kubecontext -current   # print the current context only
 //	kubecontext -json      # print all contexts as JSON
@@ -15,11 +15,30 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go-kubecontext-switcher/internal/theme"
+	"net"
 	"os"
 	"sort"
+	"strings"
+	"sync"
+	"time"
 
 	"github.com/charmbracelet/huh"
 	"k8s.io/client-go/tools/clientcmd"
+	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
+)
+
+// ANSI color codes for our own stdout/stderr output, matching the
+// soft look used across the mrtoadie Go tool family (see
+// go-velero-manager, go-clustercheck). Explicitly typed as string:
+// untyped constants break concatenation with other string expressions.
+const (
+	colReset string = "\033[0m"
+	colBold  string = "\033[1m"
+	colRed   string = "\033[38;5;203m" // soft red (errors)
+	colGreen string = "\033[38;5;114m" // soft green (success)
+	colBlue  string = "\033[38;5;110m" // soft blue (headers/info)
+	colDim   string = "\033[2m"
 )
 
 var (
@@ -29,6 +48,8 @@ var (
 	showCurrent bool
 	showVersion bool
 	exportJSON  bool
+
+	checkTimeout time.Duration
 )
 
 // contextInfo is the JSON representation of a single kubeconfig context.
@@ -53,6 +74,82 @@ func init() {
 
 	flag.BoolVar(&exportJSON, "json", false, "print all contexts as JSON and exit")
 	flag.BoolVar(&exportJSON, "j", false, "shorthand for -json")
+
+	flag.DurationVar(&checkTimeout, "timeout", 800*time.Millisecond,
+		"health check timeout per context (interactive mode only)")
+}
+
+// clusterServer resolves the API server URL for a context name.
+// Returns "" if the context or its cluster is unknown.
+func clusterServer(ctxs map[string]*clientcmdapi.Context,
+	clusters map[string]*clientcmdapi.Cluster, name string) string {
+	ctx, ok := ctxs[name]
+	if !ok || ctx == nil {
+		return ""
+	}
+	cluster, ok := clusters[ctx.Cluster]
+	if !ok || cluster == nil {
+		return ""
+	}
+	return cluster.Server
+}
+
+// dialOK performs a bare TCP dial against host:port from a server URL.
+// Defaults: https -> 443, http -> 80. Paths are ignored.
+func dialOK(server string, timeout time.Duration) bool {
+	server = strings.TrimSpace(server)
+	if server == "" {
+		return false
+	}
+	host := server
+	switch {
+	case strings.HasPrefix(server, "https://"):
+		host = strings.TrimPrefix(server, "https://")
+	case strings.HasPrefix(server, "http://"):
+		host = strings.TrimPrefix(server, "http://")
+	default:
+		return false // no scheme, no guesswork
+	}
+	// Cut path and query; apply default port if none given.
+	if i := strings.IndexAny(host, "/?#"); i != -1 {
+		host = host[:i]
+	}
+	if !strings.Contains(host, ":") {
+		port := "443"
+		if strings.HasPrefix(server, "http://") {
+			port = "80"
+		}
+		host = net.JoinHostPort(host, port)
+	}
+	conn, err := net.DialTimeout("tcp", host, timeout)
+	if err != nil {
+		return false
+	}
+	conn.Close()
+	return true
+}
+
+// checkContexts dials every context's API server in parallel.
+// Worst case costs one timeout in total, not one per context.
+func checkContexts(ctxs map[string]*clientcmdapi.Context,
+	clusters map[string]*clientcmdapi.Cluster, names []string,
+	timeout time.Duration) map[string]bool {
+	results := make(map[string]bool, len(names))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for _, name := range names {
+		server := clusterServer(ctxs, clusters, name) // "" if unknown
+		wg.Add(1)
+		go func(name, server string) {
+			defer wg.Done()
+			ok := server != "" && dialOK(server, timeout)
+			mu.Lock()
+			results[name] = ok
+			mu.Unlock()
+		}(name, server)
+	}
+	wg.Wait()
+	return results
 }
 
 func main() {
@@ -67,7 +164,7 @@ func main() {
 	rules := clientcmd.NewDefaultClientConfigLoadingRules()
 	config, err := rules.Load()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error loading kubeconfig: %v\n", err)
+		fmt.Fprintf(os.Stderr, "%serror:%s %v\n", colRed, colReset, err)
 		os.Exit(1)
 	}
 	if len(config.Contexts) == 0 {
@@ -82,7 +179,7 @@ func main() {
 	}
 	sort.Strings(names)
 
-	// Non-interactive modes.
+	// Non-interactive modes stay instant: no health check here.
 	if showCurrent {
 		fmt.Println(config.CurrentContext)
 		return
@@ -111,12 +208,18 @@ func main() {
 		}
 		out, err := json.MarshalIndent(infos, "", "  ")
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "error encoding json: %v\n", err)
+			fmt.Fprintf(os.Stderr, "%serror:%s %v\n", colRed, colReset, err)
 			os.Exit(1)
 		}
 		fmt.Println(string(out))
 		return
 	}
+
+	// Parallel health check: ● reachable, ○ known but dead, ? no server URL.
+	// Per-option colors: huh's theme styles all options uniformly, but
+	// lipgloss passes embedded ANSI codes through, so the status glyph
+	// can carry its own clustercheck-family color inside the label.
+	health := checkContexts(config.Contexts, config.Clusters, names, checkTimeout)
 
 	// Build select options. huh.Options carry only Key and Value, so we
 	// fold cluster/user info into the label text. Bonus: the built-in "/"
@@ -131,33 +234,48 @@ func main() {
 		if name == config.CurrentContext {
 			label += "  [current]"
 		}
+		status := colBlue + "? " + colReset // no resolvable server URL
+		switch {
+		case health[name]:
+			status = colGreen + "● " + colReset
+		case clusterServer(config.Contexts, config.Clusters, name) != "":
+			status = colRed + "○ " + colReset // server known, but unreachable
+		}
+		label = status + label
 		opts = append(opts, huh.NewOption(label, name))
 	}
 
 	// Interactive picker; press "/" to type-filter the list.
+	// The custom theme carries the family look (same as kvm-configurator);
+	// per-option status colors ride along as ANSI codes inside the labels.
+
+	//fmt.Printf("%s%s| kubecontext-switcher%s\n", colBold, colBlue, colReset)
+	fmt.Printf("%s%s| kubecontext-switcher %s%s\n", colBold, colBlue, version, colReset)
+	//fmt.Printf("%sChecking cluster reachability...%s\n", colDim, colReset)
+
 	err = huh.NewForm(
 		huh.NewGroup(
 			huh.NewSelect[string]().
-				Title("Select Kubernetes context").
+				Title("Select Kubernetes context").Description("type to search").
 				Filtering(true).
 				Options(opts...).
 				Value(&choice),
 		),
-	).Run()
+	).WithTheme(theme.MyTheme()).Run()
 
 	// Handle Ctrl+C / user abort gracefully.
 	if err != nil {
 		if errors.Is(err, huh.ErrUserAborted) {
-			fmt.Println("aborted, nothing changed")
+			fmt.Printf("%saborted%s, nothing changed\n", colBlue, colReset)
 			return
 		}
-		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "%serror:%s %v\n", colRed, colReset, err)
 		os.Exit(1)
 	}
 
 	// Nothing to do if the selection matches the current context.
 	if choice == config.CurrentContext {
-		fmt.Printf("context unchanged: %s\n", choice)
+		fmt.Printf("%scontext unchanged:%s %s\n", colBlue, colReset, choice)
 		return
 	}
 
@@ -166,9 +284,9 @@ func main() {
 	// ModifyConfig writes the change back into the right kubeconfig file,
 	// even for multi-file $KUBECONFIG setups — same mechanism kubectl uses.
 	if err := clientcmd.ModifyConfig(rules, *config, true); err != nil {
-		fmt.Fprintf(os.Stderr, "error writing kubeconfig: %v\n", err)
+		fmt.Fprintf(os.Stderr, "%serror:%s %v\n", colRed, colReset, err)
 		os.Exit(1)
 	}
 
-	fmt.Printf("switched context: %s -> %s\n", old, choice)
+	fmt.Printf("%sswitched context:%s %s -> %s\n", colGreen, colReset, old, choice)
 }
