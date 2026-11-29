@@ -1,0 +1,13 @@
+# Compiled binaries
+kubecontext
+kubecontext-*
+*.exe
+
+# Local Kubernetes config must never land in a public repo
+kubeconfig
+*.kubeconfig
+config
+
+# Editor/system noise
+.DS_Store
+*.swp
