@@ -5,8 +5,9 @@
 [![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
 ![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue)
 [![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-kubecontext-switcher/total)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
-[![CI Status](https://img.shields.io/github/actions/workflow/status/mrtoadie/go-kubecontext-switcher/release.yml?label=release)](https://github.com/mrtoadie/go-kubecontext-switcher/actions)
 [![AUR](https://img.shields.io/aur/version/kubecontext)](https://aur.archlinux.org/packages/kubecontext)
+
+![kubecontext](assets/img/header.png)
 
 A fast, interactive Kubernetes context switcher for the terminal — built with
 [Charm huh](https://github.com/charmbracelet/huh). It lists all contexts from
@@ -18,8 +19,9 @@ exactly like `kubectl config use-context` does.
 - Interactive context picker with type-ahead filtering (press `/`)
 - Shows cluster and user for every context, marks the current one
 - Persists the change via `clientcmd`, honoring multi-file `$KUBECONFIG`
-- Non-interactive modes for scripting: `-list`, `-current`
-- Short flags: `-l` for `-list`, `-c` for `-current`, `-v` for `-version`
+- Non-interactive modes for scripting: `-list`, `-current`, `-json`
+- Short flags: `-l` for `-list`, `-c` for `-current`, `-v` for `-version`,
+  `-j` for `-json`
 - Clean abort with `Ctrl+C` — leaves your kubeconfig untouched
 - Single static binary, no runtime dependencies
 
@@ -28,7 +30,7 @@ exactly like `kubectl config use-context` does.
 ### Arch Linux (AUR)
 
 ```bash
-yay -S kubecontext    # or: yay -S kubecontext
+yay -S kubecontext    # or: paru -S kubecontext
 ```
 
 ### Prebuilt binaries
@@ -57,9 +59,10 @@ make build COMPRESS=0  # uncompressed, for debugging
 kubecontext            interactive context switcher
 kubecontext -list      print all contexts, current one marked with ->
 kubecontext -current   print the currently active context
+kubecontext -json      print all contexts as JSON
 kubecontext -version   print version
 
-shortcuts: -l (list), -c (current), -v (version)
+shortcuts: -l (list), -c (current), -j (json), -v (version)
 ```
 
 Keys inside the picker: `/` toggles filtering, `j`/`k` or arrow keys
@@ -73,6 +76,9 @@ echo "$(kubecontext -c)"
 
 # List all contexts and grep for the homelab
 kubecontext -l | grep winterfell
+
+# Machine-readable: jump to the currently active context
+kubecontext -j | jq '.[] | select(.current)'
 ```
 
 Tested on:
