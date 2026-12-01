@@ -1,11 +1,11 @@
 # go-kubecontext-switcher
 
-[![Go Version](https://img.shields.io/badge/go-%3E%3D1.21-00ADD8.svg)](https://go.dev/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
-![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue)
-[![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-kubecontext-switcher/total)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
-[![AUR](https://img.shields.io/aur/version/kubecontext)](https://aur.archlinux.org/packages/kubecontext)
+[![Go Version](https://img.shields.io/badge/go-%3E%3D1.21-00ADD8.svg?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square&logo=go&logoColor=white)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases&style=flat-square&logo=go&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
+![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue?style=flat-square&logo=go&logoColor=white)
+[![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-kubecontext-switcher/total?style=flat-square&logo=go&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
+[![AUR](https://img.shields.io/aur/version/kubecontext?style=flat-square&logo=go&logoColor=white)](https://aur.archlinux.org/packages/kubecontext)
 
 ![kubecontext](assets/img/header.png)
 
