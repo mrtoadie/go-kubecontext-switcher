@@ -126,6 +126,19 @@ which cluster and user each context points to, flags dead clusters _before_
 you switch to them, and refuses to touch your kubeconfig when you bail out.
 Useful companion to [k9s](https://github.com/derailed/k9s) and friends.
 
+## 🛡️ Data Handling & Cluster Safety
+
+Almost everything stays on your machine:
+
+- **Read-only cluster access** — reading available contexts requires
+  nothing more than your local kubeconfig. It never touches the
+  cluster API at all.
+- **One honest exception** — switching a context obviously means
+  writing to your kubeconfig. The only thing this tool modifies is
+  the `current-context` field of your local file: nothing else, and
+  definitely nothing remote. No telemetry, no analytics, no
+  phone-home, no cloud.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
