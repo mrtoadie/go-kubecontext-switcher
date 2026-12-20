@@ -1,0 +1,65 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not paste your kubeconfig or any
+        credentials — the tool never writes them anywhere, but keep issue
+        reports clean as well.
+  - type: input
+    id: version
+    attributes:
+      label: kubecontext version
+      description: Output of `kubecontext -version`
+      placeholder: "kubecontext v0.x.y"
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal / OS
+      description: Which terminal emulator and operating system?
+      placeholder: "Kitty / Arch Linux, Alacritty / macOS, ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - interactive picker
+        - -list
+        - -current
+        - -json
+        - other / help
+    validations:
+      required: true
+  - type: input
+    id: contexts
+    attributes:
+      label: Number of contexts in kubeconfig
+      description: Rough count is enough (e.g. 3 homelab contexts)
+      placeholder: "3"
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened?
+      description: Paste the relevant terminal output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. kubecontext -list
+        2. ...
