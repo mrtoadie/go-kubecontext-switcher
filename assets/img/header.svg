@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">go-kubecontext-switcher</title>
+  <desc id="desc">A context picker listing kubeconfig contexts with reachability dots, the current one highlighted</desc>
+
+  <rect width="1200" height="630" fill="#0d1117"/>
+
+  <radialGradient id="glow" cx="50%" cy="22%" r="45%">
+    <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.08"/>
+    <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Title -->
+  <text x="600" y="112" text-anchor="middle"
+        font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace"
+        font-size="68" font-weight="bold" fill="#58a6ff">kubecontext</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="158" text-anchor="middle"
+        font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace"
+        font-size="24" fill="#8b949e">which cluster am I on?</text>
+
+  <!-- Picker panel -->
+  <g font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect x="80" y="200" width="1040" height="300" rx="10" fill="#161b22" stroke="#30363d"/>
+
+    <!-- search line -->
+    <text x="108" y="236" font-size="15" fill="#8b949e">/  filter</text>
+    <line x1="108" y1="254" x2="1092" y2="254" stroke="#30363d"/>
+
+    <!-- current context: highlighted, reachable -->
+    <rect x="108" y="268" width="984" height="38" rx="6" fill="#a371f7" fill-opacity="0.18"/>
+    <text x="124" y="293" font-size="18" fill="#58a6ff">&#8594;</text>
+    <circle cx="152" cy="287" r="5" fill="#3fb950"/>
+    <text x="174" y="293" font-size="18" fill="#e6edf3">homelab</text>
+    <text x="1076" y="293" font-size="16" fill="#8b949e" text-anchor="end">winterfell &#183; toadie</text>
+
+    <!-- reachable -->
+    <circle cx="152" cy="335" r="5" fill="#3fb950"/>
+    <text x="174" y="341" font-size="18" fill="#e6edf3">minikube</text>
+    <text x="1076" y="341" font-size="16" fill="#8b949e" text-anchor="end">minikube &#183; minikube</text>
+
+    <!-- unreachable -->
+    <circle cx="152" cy="383" r="5" fill="#f85149"/>
+    <text x="174" y="389" font-size="18" fill="#e6edf3">test-cluster</text>
+    <text x="1076" y="389" font-size="16" fill="#8b949e" text-anchor="end">test.local &#183; admin</text>
+
+    <!-- unknown server URL -->
+    <circle cx="152" cy="431" r="5" fill="#58a6ff"/>
+    <text x="174" y="437" font-size="18" fill="#e6edf3">old-staging</text>
+    <text x="1076" y="437" font-size="16" fill="#8b949e" text-anchor="end">staging &#183; deploy</text>
+
+    <!-- keys hint -->
+    <line x1="108" y1="454" x2="1092" y2="454" stroke="#30363d"/>
+    <text x="108" y="480" font-size="14" fill="#8b949e">&#9679; reachable   &#9679; unreachable   &#9679; no server URL   &#183; j/k move &#183; enter switch &#183; esc abort</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="600" y="548" text-anchor="middle"
+        font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace"
+        font-size="16" fill="#8b949e">reads your kubeconfig &#183; probes every cluster &#183; writes one field</text>
+</svg>

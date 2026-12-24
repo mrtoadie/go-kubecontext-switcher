@@ -1,6 +1,8 @@
 # go-kubecontext-switcher
 
-[![Go Version](https://img.shields.io/badge/go-%3E%3D1.21-00ADD8.svg?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+<div align="center">
+    <img src="assets/img/header.svg" alt="kube-tools — kubecontext-switcher">
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square&logo=go&logoColor=white)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases&style=flat-square&logo=go&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
 ![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue?style=flat-square&logo=go&logoColor=white)
@@ -8,7 +10,7 @@
 [![AUR](https://img.shields.io/aur/version/kubecontext?style=flat-square&logo=AUR&logoColor=white)](https://aur.archlinux.org/packages/kubecontext)
 [![Last release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmrtoadie%2Fgo-kubecontext-switcher%2Fbadges%2Fbadge.json&style=flat-square&logo=github)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
 
-![kubecontext](assets/img/header.png)
+</div>
 
 A fast, interactive Kubernetes context switcher for the terminal — built with
 [Charm huh](https://github.com/charmbracelet/huh). It lists all contexts from
