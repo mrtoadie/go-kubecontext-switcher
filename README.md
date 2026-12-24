@@ -6,6 +6,7 @@
 ![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue?style=flat-square&logo=go&logoColor=white)
 [![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-kubecontext-switcher/total?style=flat-square&logo=go&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
 [![AUR](https://img.shields.io/aur/version/kubecontext?style=flat-square&logo=AUR&logoColor=white)](https://aur.archlinux.org/packages/kubecontext)
+[![Last release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmrtoadie%2Fgo-kubediff%2Fbadges%2Fbadge.json&style=flat-square&logo=github)](https://github.com/mrtoadie/go-kubediff/releases)
 
 ![kubecontext](assets/img/header.png)
 
