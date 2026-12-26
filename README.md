@@ -138,7 +138,7 @@ Developed on **Arch Linux** with **k3s** and **minikube** as reference environme
 | ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black)                                     | Multi-node Raspberry Pi 4 cluster        |
 | ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7                            |
 
-## 🛡️ Data Handling & Cluster Safety
+## Data Handling & Cluster Safety
 
 Almost everything stays on your machine:
 
