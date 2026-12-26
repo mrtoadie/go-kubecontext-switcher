@@ -1,9 +1,9 @@
 # go-kubecontext-switcher
 
 <div align="center">
-    <img src="assets/img/header.svg" alt="kube-tools — kubecontext-switcher" >
+    <img src="assets/img/header.svg" alt="kube-tools — kubecontext-switcher">
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square&logo=go&logoColor=white)](LICENSE) [![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases&style=flat-square&logo=go&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases) ![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue?style=flat-square&logo=go&logoColor=white) [![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-kubecontext-switcher/total?style=flat-square&logo=go&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases) [![AUR](https://img.shields.io/aur/version/kubecontext?style=flat-square&logo=AUR&logoColor=white)](https://aur.archlinux.org/packages/kubecontext) [![Last release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmrtoadie%2Fgo-kubecontext-switcher%2Fbadges%2Fbadge.json&style=flat-square&logo=github)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE) [![Release](https://img.shields.io/github/v/release/mrtoadie/go-kubecontext-switcher?include_prereleases&style=flat-square&logo=github&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases) ![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue?style=flat-square&logo=linux&logoColor=white) [![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-kubecontext-switcher/total?style=flat-square&logo=github&logoColor=white)](https://github.com/mrtoadie/go-kubecontext-switcher/releases) [![AUR](https://img.shields.io/aur/version/kubecontext?style=flat-square&logo=AUR&logoColor=white)](https://aur.archlinux.org/packages/kubecontext) [![Last release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmrtoadie%2Fgo-kubecontext-switcher%2Fbadges%2Fbadge.json&style=flat-square&logo=github)](https://github.com/mrtoadie/go-kubecontext-switcher/releases)
 
 </div>
 
@@ -12,6 +12,15 @@ A fast, interactive Kubernetes context switcher for the terminal — built with
 your kubeconfig, shows which clusters are alive, lets you fuzzy-filter with
 `/`, and writes the selection back exactly like `kubectl config use-context`
 does.
+
+## Why
+
+Nothing wrong with `kubectl config use-context` — but with more than a
+handful of contexts (homelab, test cluster, minikube), tab-completion gets
+tedious. This tool gives you a filterable list in the same keystroke, shows
+which cluster and user each context points to, flags dead clusters _before_
+you switch to them, and refuses to touch your kubeconfig when you bail out.
+Useful companion to [k9s](https://github.com/derailed/k9s) and friends.
 
 ## Features
 
@@ -31,19 +40,7 @@ does.
 - Clean abort with `Ctrl+C` — leaves your kubeconfig untouched
 - Single static binary, no runtime dependencies
 - Styled after the [go-velero-manager](https://github.com/mrtoadie/go-velero-manager)
-  and [go-check-cert](https://github.com/mrtoadie/go-check-cert) family look
-  (custom huh theme in `internal/theme`)
-
-## Tested on
-
-Developed on **Arch Linux** with **k3s** and **minikube** as reference environments.
-
-| Platform | Notes |
-| --- | --- |
-| ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white) | Primary development environment (x86_64) |
-| ![minikube](https://img.shields.io/badge/minikube-326CE5?style=flat-square&logo=kubernetes&logoColor=white) | Local single-node testing |
-| ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black) | Multi-node Raspberry Pi 4 cluster |
-| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7 |  
+  family look (custom huh theme in `internal/theme`)
 
 ## Install
 
@@ -121,14 +118,16 @@ The JSON structure is stable — a struct with fixed field order:
 ]
 ```
 
-## Why not just kubectl?
+## Tested on
 
-Nothing wrong with `kubectl config use-context` — but with more than a
-handful of contexts (homelab, test cluster, minikube), tab-completion gets
-tedious. This tool gives you a filterable list in the same keystroke, shows
-which cluster and user each context points to, flags dead clusters _before_
-you switch to them, and refuses to touch your kubeconfig when you bail out.
-Useful companion to [k9s](https://github.com/derailed/k9s) and friends.
+Developed on **Arch Linux** with **k3s** and **minikube** as reference environments.
+
+| Platform                                                                                                                       | Notes                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white)               | Primary development environment (x86_64) |
+| ![minikube](https://img.shields.io/badge/minikube-326CE5?style=flat-square&logo=kubernetes&logoColor=white)                    | Local single-node testing                |
+| ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black)                                     | Multi-node Raspberry Pi 4 cluster        |
+| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7                            |
 
 ## 🛡️ Data Handling & Cluster Safety
 
@@ -142,6 +141,17 @@ Almost everything stays on your machine:
   the `current-context` field of your local file: nothing else, and
   definitely nothing remote. No telemetry, no analytics, no
   phone-home, no cloud.
+
+## Part of the family
+
+Part of the [**kube-tools**](https://mrtoadie.github.io/kube-tools/) collection — same look, palette and structure.
+
+- [clustercheck](https://github.com/mrtoadie/go-clustercheck)
+- [kubecontext](https://github.com/mrtoadie/go-kubecontext-switcher)
+- [kubediff](https://github.com/mrtoadie/go-kubediff)
+- [velero-manager](https://github.com/mrtoadie/go-velero-manager)
+
+More at [mrtoadie.github.io](https://mrtoadie.github.io)
 
 ## License
 
