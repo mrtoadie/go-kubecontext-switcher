@@ -7,11 +7,13 @@
 
 </div>
 
-A fast, interactive Kubernetes context switcher for the terminal — built with
-[Charm huh](https://github.com/charmbracelet/huh). It lists all contexts from
-your kubeconfig, shows which clusters are alive, lets you fuzzy-filter with
-`/`, and writes the selection back exactly like `kubectl config use-context`
-does.
+**Interactive Kubernetes context switcher for the terminal.**
+
+Lists every context from your kubeconfig, probes the API servers in parallel,
+lets you fuzzy-filter with `/`, and writes the choice back exactly like
+`kubectl config use-context` does.
+
+<img src="assets/img/kubecontext-switcher.gif">
 
 ## Why
 
@@ -41,6 +43,13 @@ Useful companion to [k9s](https://github.com/derailed/k9s) and friends.
 - Single static binary, no runtime dependencies
 - Styled after the [go-velero-manager](https://github.com/mrtoadie/go-velero-manager)
   family look (custom huh theme in `internal/theme`)
+
+## Requirements
+
+- Linux (amd64 or arm64) — one static binary, no runtime dependencies
+- A kubeconfig with at least one context, at the default path or via `$KUBECONFIG`
+- Network reachability to the API servers only for the health probe —
+  a dead cluster is shown as unreachable, never as a blocker
 
 ## Install
 
@@ -144,12 +153,12 @@ Almost everything stays on your machine:
 
 ## Part of the family
 
-[![kube-tools](https://img.shields.io/badge/kube--tools-collection-58a6ff?style=flat-square)](https://mrtoadie.github.io/kube-tools/)
+Part of the [**kube-tools**](https://mrtoadie.github.io/kube-tools/) collection — same look, palette and structure.
 
-[![clustercheck](https://img.shields.io/badge/go--clustercheck-readiness%20audit-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-clustercheck)
-[![kubediff](https://img.shields.io/badge/go--kubediff-snapshot%20diff-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-kubediff)
-[![kubecontext-switcher](https://img.shields.io/badge/go--kubecontext-context%20switcher-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-kubecontext-switcher)
-[![velero-manager](https://img.shields.io/badge/go--velero--manager-backup%20tui-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-velero-manager)
+- [clustercheck](https://github.com/mrtoadie/go-clustercheck)
+- [kubecontext](https://github.com/mrtoadie/go-kubecontext-switcher)
+- [kubediff](https://github.com/mrtoadie/go-kubediff)
+- [velero-manager](https://github.com/mrtoadie/go-velero-manager)
 
 More at [mrtoadie.github.io](https://mrtoadie.github.io)
 
