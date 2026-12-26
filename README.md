@@ -34,6 +34,17 @@ does.
   and [go-check-cert](https://github.com/mrtoadie/go-check-cert) family look
   (custom huh theme in `internal/theme`)
 
+## Tested on
+
+Developed on **Arch Linux** with **k3s** and **minikube** as reference environments.
+
+| Platform | Notes |
+| --- | --- |
+| ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white) | Primary development environment (x86_64) |
+| ![minikube](https://img.shields.io/badge/minikube-326CE5?style=flat-square&logo=kubernetes&logoColor=white) | Local single-node testing |
+| ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black) | Multi-node Raspberry Pi 4 cluster |
+| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7 |  
+
 ## Install
 
 ### Arch Linux (AUR)
@@ -109,11 +120,6 @@ The JSON structure is stable — a struct with fixed field order:
   }
 ]
 ```
-
-Tested on:
-
-- Arch Linux (x86_64)
-- Raspberry Pi OS (ARM64)
 
 ## Why not just kubectl?
 
