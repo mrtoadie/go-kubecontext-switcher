@@ -1,4 +1,4 @@
-module go-kubecontext-switcher
+module github.com/mrtoadie/go-kubecontext-switcher
 
 go 1.27.4
 
