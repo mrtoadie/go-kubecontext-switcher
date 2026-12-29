@@ -70,6 +70,24 @@ chmod +x kubecontext-linux-arm64
 sudo mv kubecontext-linux-arm64 /usr/local/bin/kubecontext
 ```
 
+### Via go install
+
+```bash
+go install github.com/mrtoadie/go-kubecontext-switcher@latest
+```
+
+The binary lands as $(go env GOPATH)/bin/go-kubecontext-switcher — note the full module name, not kubecontext. Either symlink or rename it:
+
+```bash
+ln -s "$(go env GOPATH)/bin/go-kubecontext-switcher" ~/.local/bin/kubecontext
+```
+
+Make sure $(go env GOPATH)/bin is on your PATH:
+
+```bash
+export PATH="$PATH:$(go env GOPATH)/bin"
+```
+
 ### From source
 
 ```bash
@@ -136,7 +154,7 @@ Developed on **Arch Linux** with **k3s** and **minikube** as reference environme
 | ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white)               | Primary development environment (x86_64) |
 | ![minikube](https://img.shields.io/badge/minikube-326CE5?style=flat-square&logo=kubernetes&logoColor=white)                    | Local single-node testing                |
 | ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black)                                     | Multi-node Raspberry Pi 4 cluster        |
-| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7                            |
+| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64                                    |
 
 ## Data Handling & Cluster Safety
 
