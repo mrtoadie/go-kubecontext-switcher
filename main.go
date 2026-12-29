@@ -15,13 +15,14 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"go-kubecontext-switcher/internal/theme"
 	"net"
 	"os"
 	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/mrtoadie/go-kubecontext-switcher/internal/theme"
 
 	"github.com/charmbracelet/huh"
 	"k8s.io/client-go/tools/clientcmd"
